@@ -1,0 +1,27 @@
+name: Bygg VST3
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Konfigurera
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Bygg
+        run: cmake --build build --config Release --parallel 4
+      - name: Ladda upp VST3
+        uses: actions/upload-artifact@v4
+        with:
+          name: EyesightLead-${{ matrix.os }}
+          path: |
+            build/EyesightLead_artefacts/Release/VST3
+            build/EyesightLead_artefacts/Release/AU
+            build/EyesightLead_artefacts/Release/Standalone
